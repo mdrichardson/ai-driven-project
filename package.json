@@ -1,0 +1,10 @@
+{
+  "name": "ai-driven-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-driven project scaffolding with semantic memory recall and compaction",
+  "dependencies": {
+    "vectra": "^0.9.0",
+    "@huggingface/transformers": "^3.5.0"
+  }
+}

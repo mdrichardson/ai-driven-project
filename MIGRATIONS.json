@@ -1,0 +1,507 @@
+[
+  {
+    "version": "1.5.0",
+    "id": "task-scoped-worktrees",
+    "category": "orchestrator",
+    "description": "Switched from agent-scoped to task-scoped worktrees",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "isolation: \"worktree\"" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.5.0",
+    "id": "orchestrator-enter-worktree",
+    "category": "orchestrator",
+    "description": "Added EnterWorktree-based workflow",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "EnterWorktree" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.5.0",
+    "id": "orchestrator-one-shot-agents",
+    "category": "orchestrator",
+    "description": "Added one-shot agent lifecycle rules",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "one-shot" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.6.0",
+    "id": "orchestrator-direct-edit-scope",
+    "category": "orchestrator",
+    "description": "Renamed 'When NOT to Delegate' to 'Orchestrator Direct-Edit Scope'",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "When NOT to Delegate" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.6.0",
+    "id": "orchestrator-enforcement-description",
+    "category": "orchestrator",
+    "description": "Added plugin hook enforcement description",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "Plugin hooks enforce" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.6.0",
+    "id": "orchestrator-plan-mode",
+    "category": "orchestrator",
+    "description": "Added EnterPlanMode requirements workflow for vague/complex tasks",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "EnterPlanMode" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.6.0",
+    "id": "agent-project-config-boot",
+    "category": "agents",
+    "description": "Added step 0: load project config from orchestrator memory",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "Load project config" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "## On Every Invocation",
+      "insert": "\n0. **Load project config** — check if `_aidp-orchestrator.md` exists in project memory.\n   - If found (ai-driven-project scaffolded): extract the shadow dir path. Read CONSTITUTION.md\n     and STRUCTURE.md from `{shadow}/docs/`. Read your memory from `{shadow}/agent-memory/{name}/`.\n   - If NOT found (non-scaffolded project): look for CONSTITUTION.md and STRUCTURE.md in\n     the project root. Look for memory at `.claude/agent-memory/{name}/`. Proceed normally."
+    }
+  },
+  {
+    "version": "1.7.0",
+    "id": "agent-wisdom-step",
+    "category": "agents",
+    "description": "Added WISDOM.md boot step (1.5) to agent templates",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "WISDOM\\.md" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "\\*\\*Read your memory\\*\\*",
+      "insert": "\n1.5. **Read WISDOM.md** — if a WISDOM.md exists alongside your MEMORY.md, read it for distilled principles."
+    }
+  },
+  {
+    "version": "1.7.0",
+    "id": "agent-recalled-context",
+    "category": "agents",
+    "description": "Added recalled context note (1.6) to agent templates",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "recalled context" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "WISDOM\\.md",
+      "insert": "\n1.6. **Note: recalled context** — a `## Recalled Memories` section may appear at the top of your task prompt. This is auto-injected semantic search from your memory. Use as supplemental context."
+    }
+  },
+  {
+    "version": "1.7.0",
+    "id": "agent-circuit-breaker",
+    "category": "agents",
+    "description": "Added Circuit Breaker section to agent templates",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "Circuit Breaker" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "## Memory Management",
+      "insert": "\n\n## Circuit Breaker\n\nIf you fail the same validation 3 times consecutively: **STOP**. Do not keep retrying.\nReturn to the orchestrator with: what you tried, what keeps failing, and your best hypothesis.\nRecord the resolution in memory once the issue is fixed.",
+      "insertBefore": true
+    }
+  },
+  {
+    "version": "1.7.0",
+    "id": "agent-no-git-commands",
+    "category": "agents",
+    "description": "Added worktree awareness: agents must not commit or run git commands",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "Do NOT commit or run git commands" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "# \\w[\\w\\s]+ Agent",
+      "insert": "\nYou run in the orchestrator's task worktree. Do NOT commit or run git commands — the orchestrator handles all git operations."
+    }
+  },
+  {
+    "version": "1.7.0",
+    "id": "ux-reviewer-agent",
+    "category": "agents",
+    "description": "Added UX reviewer agent for UI projects (business/enterprise tier)",
+    "check": {
+      "type": "agent-missing",
+      "role": "ux-reviewer",
+      "condition": { "tiers": ["business", "enterprise"], "requireUI": true }
+    },
+    "apply": { "type": "create-agent", "role": "ux-reviewer", "templateSection": "UX Reviewer" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "scope-aware-verify",
+    "category": "orchestrator",
+    "description": "Scope-aware verify commands in orchestrator",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "verify:" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "orchestrator-review-fix-loop",
+    "category": "orchestrator",
+    "description": "Added review-fix loop workflow (review before exit, not after)",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "Review-fix loop" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "inline-orchestrator-rules",
+    "category": "inline-rules",
+    "description": "Inline compact orchestrator rules between sentinels in CLAUDE.md",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "aidp-orchestrator-start" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "hooks-file-size-enforcement",
+    "category": "hooks",
+    "description": "Added file size enforcement PostToolUse hook",
+    "check": { "type": "content-missing", "target": "hooks", "pattern": "Split into smaller" },
+    "apply": { "type": "regenerate-hooks" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "lsp-awareness",
+    "category": "agents",
+    "description": "Added LSP tool awareness to agent templates",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "LSP" },
+    "apply": {
+      "type": "patch-content",
+      "target": "agents",
+      "after": "Orient yourself",
+      "insert": " Use LSP (goToDefinition, findReferences, hover) for precise symbol navigation when available."
+    }
+  },
+  {
+    "version": "1.8.0",
+    "id": "agent-memory-dirs",
+    "category": "agent-memory",
+    "description": "Ensure all manifest agents have memory directories",
+    "check": { "type": "agent-memory-missing" },
+    "apply": { "type": "create-dir", "target": "agent-memory" }
+  },
+  {
+    "version": "1.8.0",
+    "id": "version-stamp",
+    "category": "config",
+    "description": "Track plugin version in project config.json",
+    "check": { "type": "field-missing", "target": "config", "field": "pluginVersion" },
+    "apply": { "type": "stamp-version" }
+  },
+  {
+    "version": "1.9.0",
+    "id": "test-presence-hook",
+    "category": "hooks",
+    "description": "Added test-presence Stop hook (Business: warn, Enterprise: block)",
+    "check": { "type": "content-missing", "target": "hooks", "pattern": "MISSING TESTS" },
+    "apply": { "type": "regenerate-hooks" }
+  },
+  {
+    "version": "1.9.0",
+    "id": "coverage-ratchet-verify",
+    "category": "config",
+    "description": "Add testEnforcement to config, generate scripts/check-coverage.js, add coverage-check to verifyConfig. Requires re-running Phase 3 step 6 — see phases/03-enforcement.md.",
+    "check": { "type": "field-missing", "target": "config", "field": "testEnforcement" },
+    "apply": { "type": "needs-claude", "reason": "testEnforcement requires project-specific detection (test convention, coverage tool, exclusions). Re-run Phase 3 step 6." }
+  },
+  {
+    "version": "1.9.1",
+    "id": "tester-numbered-steps",
+    "category": "orchestrator",
+    "description": "Tester steps promoted from sub-bullets to numbered steps (fixes double reviewer run)",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "- Delegate tester in the SAME worktree" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.9.2",
+    "id": "merge-protocol-cleanup-verify",
+    "category": "orchestrator",
+    "description": "Added cleanup verification step to Merge Protocol and stale worktree SessionStart detection",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "Verify cleanup" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.10.0",
+    "id": "verify-gate-enforcement-orchestrator",
+    "category": "orchestrator",
+    "description": "Added verify gate enforcement: zero-error policy, pre-existing errors included",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "zero errors" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.10.0",
+    "id": "verify-gate-enforcement-inline",
+    "category": "inline-rules",
+    "description": "Added verify gate enforcement description to inline rules",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "zero errors" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.11.0",
+    "id": "normalize-verify-commands",
+    "category": "config",
+    "description": "Normalize npx/dlx commands in verifyConfig and detectedTools to task-runner scripts (npm run, uv run, etc.). Ensures dev dependencies are installed and package.json scripts exist.",
+    "check": { "type": "content-present", "target": "config", "pattern": "npx " },
+    "apply": { "type": "needs-claude", "reason": "Must read package.json, create missing scripts, install missing devDependencies, and update config.verifyConfig.commands + detectedTools.*Cmd to use task-runner format. Re-run Phase 3 step 4b." }
+  },
+  {
+    "version": "1.11.0",
+    "id": "stop-hooks-use-task-runner",
+    "category": "hooks",
+    "description": "Replace hardcoded npx in Stop hooks with config-sourced task-runner commands",
+    "check": { "type": "content-present", "target": "hooks", "pattern": "npx tsc" },
+    "apply": { "type": "regenerate-hooks" }
+  },
+  {
+    "version": "1.11.0",
+    "id": "normalize-verify-orchestrator",
+    "category": "orchestrator",
+    "description": "Regenerate orchestrator to pick up normalized verify commands (npx → task-runner)",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "npx " },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.11.0",
+    "id": "normalize-verify-inline",
+    "category": "inline-rules",
+    "description": "Regenerate inline rules to pick up normalized verify commands (npx → task-runner)",
+    "check": { "type": "content-present", "target": "inline-rules", "pattern": "npx " },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.12.0",
+    "id": "browser-verifier-agent",
+    "category": "agents",
+    "description": "Added browser-verifier agent for UI projects (business/enterprise tier, optional)",
+    "check": {
+      "type": "agent-missing",
+      "role": "browser-verifier",
+      "condition": { "tiers": ["business", "enterprise"], "requireBrowserVerification": true }
+    },
+    "apply": { "type": "create-agent", "role": "browser-verifier", "templateSection": "Browser Verifier" }
+  },
+  {
+    "version": "1.12.0",
+    "id": "browser-verification-orchestrator",
+    "category": "orchestrator",
+    "description": "Added conditional browser verification step to orchestrator workflow",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "browser-verifier" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.12.0",
+    "id": "browser-verification-inline",
+    "category": "inline-rules",
+    "description": "Added browser verification step to inline orchestrator rules",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "Browser verify" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.13.0",
+    "id": "worktree-lock-merge-protocol",
+    "category": "orchestrator",
+    "description": "Added worktree unlock step to Merge Protocol (parallel session protection)",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "worktree unlock" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.13.0",
+    "id": "worktree-lock-inline-rules",
+    "category": "inline-rules",
+    "description": "Added worktree unlock to inline Merge + cleanup step",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "worktree unlock" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.14.0",
+    "id": "agent-maxturns",
+    "category": "agents",
+    "description": "Added maxTurns safety guardrail to all agent definitions",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "maxTurns:" },
+    "apply": {
+      "type": "patch-agent-frontmatter",
+      "fields": {
+        "maxTurns": {
+          "default": 30,
+          "byRole": { "tester": 25, "reviewer": 15, "ux-reviewer": 15, "security-reviewer": 15, "browser-verifier": 20 }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.14.0",
+    "id": "agent-effort-opus",
+    "category": "agents",
+    "description": "Added effort: high to opus agents (reviewer, security-reviewer)",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "effort:", "roles": ["reviewer", "security-reviewer"] },
+    "apply": {
+      "type": "patch-agent-frontmatter",
+      "fields": {
+        "effort": { "byRole": { "reviewer": "high", "security-reviewer": "high" } }
+      }
+    }
+  },
+  {
+    "version": "1.14.0",
+    "id": "agent-background",
+    "category": "agents",
+    "description": "Added background: true to parallel-safe review agents",
+    "check": { "type": "content-missing", "target": "agents", "pattern": "background:", "roles": ["ux-reviewer", "security-reviewer", "browser-verifier"] },
+    "apply": {
+      "type": "patch-agent-frontmatter",
+      "fields": {
+        "background": { "byRole": { "ux-reviewer": true, "security-reviewer": true, "browser-verifier": true } }
+      }
+    }
+  },
+  {
+    "version": "1.15.0",
+    "id": "cross-layer-protocol",
+    "category": "orchestrator",
+    "description": "Enhanced cross-layer coordination from one-liner to structured 3-protocol approach (type-first, discovery, contract-first)",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "write the API contract in shared/types/ first" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.16.0",
+    "id": "orchestrator-agent-definition",
+    "category": "config",
+    "description": "Universal orchestrator workflow now lives in plugin agent definition (agents/orchestrator.md) with settings.json activation. Project-specific data remains in _aidp-orchestrator.md.",
+    "check": { "type": "info-only" },
+    "apply": { "type": "none" }
+  },
+  {
+    "version": "1.16.0",
+    "id": "shadow-dir-plugin-data",
+    "category": "config",
+    "description": "Shadow directory base now uses ${CLAUDE_PLUGIN_DATA}/projects/ with fallback to legacy ~/.claude/plugin-data/ai-driven-project/projects/. Existing projects continue working at legacy path.",
+    "check": { "type": "info-only" },
+    "apply": { "type": "none" }
+  },
+  {
+    "version": "1.16.0",
+    "id": "user-config-tiers",
+    "category": "config",
+    "description": "Plugin manifest declares userConfig for professionalism and automation tiers. Values available as CLAUDE_PLUGIN_OPTION_* env vars for enforcement fast-path. Re-enable plugin to set: /plugin disable ai-driven-project && /plugin enable ai-driven-project.",
+    "check": { "type": "info-only" },
+    "apply": { "type": "none" }
+  },
+  {
+    "version": "1.16.0",
+    "id": "inline-rules-agent-reference",
+    "category": "inline-rules",
+    "description": "Added session agent reference to inline orchestrator rules",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "Session agent active" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.17.0",
+    "id": "manifest-skills-field",
+    "category": "config",
+    "description": "Populate per-agent skills in delegation manifest from agent definitions",
+    "check": { "type": "field-missing", "target": "manifest", "field": "skills" },
+    "apply": { "type": "populate-manifest-skills" }
+  },
+  {
+    "version": "1.19.0",
+    "id": "bv-npx-playwright",
+    "category": "agents",
+    "description": "Browser-verifier: use npx playwright-cli instead of bare playwright-cli for reliable PATH resolution in worktrees",
+    "check": { "type": "content-present", "target": "agents", "file": "browser-verifier.md", "pattern": "Navigate: `playwright-cli goto" },
+    "apply": { "type": "replace-content", "target": "agents", "file": "browser-verifier.md", "pattern": "(?<![(a-z\\[])playwright-cli", "replacement": "npx playwright-cli" }
+  },
+  {
+    "version": "1.19.0",
+    "id": "bv-port-detection",
+    "category": "agents",
+    "description": "Browser-verifier: add dev server port detection for worktree contexts where configured port may be occupied",
+    "check": { "type": "content-missing", "target": "agents", "file": "browser-verifier.md", "pattern": "detect actual port" },
+    "apply": { "type": "replace-content", "target": "agents", "file": "browser-verifier.md", "pattern": "If devServerCmd is empty, skip \\(assume already running\\)\\.", "replacement": "If devServerCmd is empty, skip (assume already running). **Port detection**: parse the dev server stdout for the actual URL (look for `http://localhost:NNNN` or `http://127.0.0.1:NNNN`). If the actual port differs from the configured `devServerUrl`, use the detected URL for all subsequent navigation. This is common in worktree contexts where the configured port is already occupied." }
+  },
+  {
+    "version": "1.19.0",
+    "id": "bv-memory-no-ports",
+    "category": "agents",
+    "description": "Browser-verifier: remove ephemeral port numbers from memory guidance",
+    "check": { "type": "content-present", "target": "agents", "file": "browser-verifier.md", "pattern": "startup time, ports, environment" },
+    "apply": { "type": "replace-content", "target": "agents", "file": "browser-verifier.md", "pattern": "startup time, ports, environment", "replacement": "startup time, environment" }
+  },
+  {
+    "version": "1.19.0",
+    "id": "bv-orchestrator-port-note",
+    "category": "orchestrator",
+    "description": "Orchestrator delegation prompt: add port detection note to devServerUrl",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "detect actual port" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.20.0",
+    "id": "merge-protocol-simplified",
+    "category": "orchestrator",
+    "description": "Simplified Merge Protocol: removed --no-commit dry-run that trapped LLM in ambiguous merge state on main",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "--no-commit" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.21.0",
+    "id": "plan-review-gate",
+    "category": "orchestrator",
+    "description": "Added plan review gate — ExitPlanMode blocked until tier-based plan-reviewer agents complete",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "plan-reviewer" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.22.0",
+    "id": "plan-review-ask-user",
+    "category": "orchestrator",
+    "description": "Replaced hook-based ExitPlanMode gate with AskUserQuestion flow — hook conflicts with plan mode UI",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "enforced — .ExitPlanMode. blocked" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.23.0",
+    "id": "worktree-teardown-merge-protocol",
+    "category": "orchestrator",
+    "description": "Simplified Merge Protocol: removed explicit unlock step (now handled by worktree-teardown PostToolUse hook)",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "Unlock worktree" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.25.0",
+    "id": "externalize-scaffolded-hooks",
+    "category": "hooks",
+    "description": "Move inline node -e hooks to .claude/scripts/ files; fix /dev/stdin on Windows; drop duplicate main-branch block and settings.json self-protection",
+    "check": { "type": "content-present", "target": "hooks", "pattern": "readFileSync\\('/dev/stdin'" },
+    "apply": { "type": "regenerate-hooks" }
+  },
+  {
+    "version": "1.26.0",
+    "id": "worktree-add-not-enterworktree-name",
+    "category": "orchestrator",
+    "description": "Step 5 now uses `git worktree add -b worktree-<slug> .claude/worktrees/<slug>` then `EnterWorktree(path:...)`. `EnterWorktree(name:...)` silently bases new worktree branches on `origin/<default>`, dropping local-ahead commits — confirmed in orderflow-trader where 44 local commits were missed.",
+    "check": { "type": "content-present", "target": "orchestrator", "pattern": "EnterWorktree\\(name:" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.26.0",
+    "id": "worktree-add-inline-rules",
+    "category": "inline-rules",
+    "description": "Inline orchestrator rules regenerated to use `git worktree add` + `EnterWorktree(path:...)` instead of `EnterWorktree(name:...)`",
+    "check": { "type": "content-present", "target": "inline-rules", "pattern": "EnterWorktree\\(name:" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  },
+  {
+    "version": "1.27.0",
+    "id": "sync-main-before-branch",
+    "category": "orchestrator",
+    "description": "Step 4 now syncs local main from origin (git pull --ff-only) before creating the integration branch, so the worktree base includes remote commits — prevents silent drop of either local-ahead or remote-ahead work.",
+    "check": { "type": "content-missing", "target": "orchestrator", "pattern": "Sync main and branch" },
+    "apply": { "type": "regenerate", "target": "orchestrator" }
+  },
+  {
+    "version": "1.27.0",
+    "id": "sync-main-inline-rules",
+    "category": "inline-rules",
+    "description": "Inline step 4 regenerated to pull origin/main before branching",
+    "check": { "type": "content-missing", "target": "inline-rules", "pattern": "git pull --ff-only" },
+    "apply": { "type": "regenerate", "target": "inline-rules" }
+  }
+]

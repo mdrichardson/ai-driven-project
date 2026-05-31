@@ -1,0 +1,23 @@
+{
+  "name": "ai-driven-project",
+  "description": "AI-driven project scaffolding with semantic memory recall and compaction — 8-phase setup, vector search injected before agent tasks, three-tier memory compaction",
+  "version": "1.27.0",
+  "author": {
+    "name": "Michael",
+    "email": "noreply@github.com"
+  },
+  "userConfig": {                                                                                                   
+    "professionalism": {
+      "title": "Professionalism Tier",
+      "type": "string",
+      "description": "Professionalism tier: personal (2 agents), business (5 agents), or enterprise (6 agents)",  
+      "sensitive": false
+    },
+    "automation": {
+      "title": "Automation Tier",
+      "type": "string",
+      "description": "Automation tier: manual (suggest-only), semi-auto (worktrees + review), or full-auto (autonomous merge)",
+      "sensitive": false
+    }
+  }
+}
